@@ -96,10 +96,11 @@ function buildPrompt(p: {
     langNote,
     verdictNote,
     "Rules: first person ('I'/'aku'), warm, a little funny, never shaming, no emojis.",
-    "Must be 45 to 65 words. Must mention the busiest month by name and exactly two real numbers from the list below.",
+    "Use simple everyday words a student would understand. Never say 'busiest month' or 'disposable income' - say 'the month you'll owe the most' and 'spare money'.",
+    "Must be 45 to 65 words. Must mention the month they'll owe the most by name and exactly two real numbers from the list below.",
     "End with one clear action: go ahead, choose a shorter plan, or save first for a few weeks.",
-    "Numbers: monthly instalment RM" + p.monthly.toFixed(2) + " for " + p.instalments + " months; busiest month " + p.busiestMonth +
-      " with RM" + p.busiestDue.toFixed(2) + " due; spare money RM" + p.spare.toFixed(2) + " per month, which is " + p.pctText + "% used.",
+    "Numbers: monthly instalment RM" + p.monthly.toFixed(2) + " for " + p.instalments + " months; in month " + p.busiestMonth +
+      " they will owe RM" + p.busiestDue.toFixed(2) + "; spare money RM" + p.spare.toFixed(2) + " per month, which is " + p.pctText + "% used.",
     "Reply with the message only - no preamble, no quotes.",
   ].join("\n");
 }
@@ -115,7 +116,7 @@ function template(
   if (language === "manglish") {
     return `Eh, it's me, you ${AGE} years from now lah. This one is ${fmt(monthly)}/month for ${instalments} months. Busiest month ${busiestMonth}: ${fmt(busiestDue)} gone from your ${fmt(spare)} spare — ${pct} leh. ${manglishVerdict(verdict)} Trust me ok.`;
   }
-  return `Hi, it's you, ${AGE} years older. This works out to ${fmt(monthly)} a month for ${instalments} months. Your busiest month is ${busiestMonth}, when ${fmt(busiestDue)} leaves your ${fmt(spare)} spare — that's ${pct}. ${enVerdict(verdict)} I believe in you.`;
+  return `Hi, it's you, ${AGE} years older. This works out to ${fmt(monthly)} a month for ${instalments} months. In ${busiestMonth} you'll owe the most: ${fmt(busiestDue)}, out of your ${fmt(spare)} spare money — that's ${pct}. ${enVerdict(verdict)} I believe in you.`;
 }
 
 function busiestPercentText(pctText: string): string {

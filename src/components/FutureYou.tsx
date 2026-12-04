@@ -118,15 +118,24 @@ export default function FutureYou({
           <div>
             <p className="font-semibold">Future You, age {age}</p>
             <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${verdictColor}`}>
-              {verdictLabel} · {result.busiestPercent >= 999 ? "no spare money" : result.busiestPercent + "%"} of spare
+              {verdictLabel} ·{" "}
+              {result.busiestPercent >= 999
+                ? "no spare money left"
+                : `uses ${result.busiestPercent}% of your spare money`}
             </span>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-          <Fact label="Monthly" value={rm(result.monthly) + " × " + result.instalments + " mo"} />
-          <Fact label="Total (with fee)" value={rm(result.totalWithFee)} />
-          <Fact label="Busiest month" value={result.busiestMonth + " · " + rm(result.busiestDue)} />
-          <Fact label="Spare money" value={rm(result.spare) + "/mo"} />
+          <Fact label="You pay every month" value={rm(result.monthly) + " × " + result.instalments + " months"} />
+          <Fact label="Total you'll pay" value={rm(result.totalWithFee)} />
+          <Fact
+            label={"Month you'll owe the most (" + result.busiestMonth + ")"}
+            value={rm(result.busiestDue) + " due"}
+          />
+          <Fact
+            label="Money you have spare each month"
+            value={rm(result.spare)}
+          />
         </div>
       </div>
 

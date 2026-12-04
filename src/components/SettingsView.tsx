@@ -1,5 +1,6 @@
 import type { Settings } from "../types";
 import { resetAll } from "../lib/storage";
+import { rm } from "../lib/calc";
 
 export default function SettingsView({
   settings,
@@ -13,9 +14,12 @@ export default function SettingsView({
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
-        <h2 className="font-semibold">Money settings</h2>
+        <h2 className="font-semibold">Your money basics</h2>
+        <p className="text-sm text-stone-500">
+          Esok uses these two numbers to know how much you can afford each month.
+        </p>
         <label className="block text-sm text-stone-500">
-          Monthly take-home pay (RM)
+          Money you get each month (RM) — after tax, what actually lands in your account
           <input
             type="number" inputMode="decimal" value={settings.takeHome || ""}
             onChange={(e) => setSettings({ ...settings, takeHome: Number(e.target.value) })}
@@ -23,13 +27,16 @@ export default function SettingsView({
           />
         </label>
         <label className="block text-sm text-stone-500">
-          Fixed costs per month (RM) — rent, bills, transport
+          Money that's already spent each month (RM) — rent, bills, transport, food you can't skip
           <input
             type="number" inputMode="decimal" value={settings.fixedCosts || ""}
             onChange={(e) => setSettings({ ...settings, fixedCosts: Number(e.target.value) })}
             className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
           />
         </label>
+        <p className="text-sm bg-stone-50 rounded-xl p-3">
+          👉 Spare money: <span className="font-semibold text-accent-700">{rm(Math.max(0, settings.takeHome - settings.fixedCosts))}</span> a month — this is what pay-later instalments eat into.
+        </p>
       </div>
 
       <div className="bg-white rounded-2xl p-4 shadow-sm">

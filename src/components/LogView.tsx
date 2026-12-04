@@ -14,6 +14,7 @@ export default function LogView({
     .reduce((s, e) => s + e.result.price, 0);
   const bought = log.filter((e) => e.decision === "bought").length;
 
+
   const label: Record<Decision, string> = {
     bought: "🛍 Bought it",
     saved: "💰 Saved first",
@@ -23,11 +24,11 @@ export default function LogView({
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-2xl p-4 shadow-sm">
-        <h2 className="font-semibold mb-2">Your stats</h2>
+        <h2 className="font-semibold mb-2">Your wins 🏆</h2>
         <div className="grid grid-cols-3 gap-2 text-center">
-          <Stat value={String(checks)} label="checks" />
+          <Stat value={String(checks)} label="times you checked" />
           <Stat value={String(bought)} label="bought" />
-          <Stat value={rm(savedRm)} label="not borrowed" />
+          <Stat value={rm(savedRm)} label="money you didn't borrow" />
         </div>
         {checks === 0 && (
           <p className="mt-2 text-sm text-stone-500">
@@ -43,8 +44,8 @@ export default function LogView({
             <div>
               <p className="font-semibold">{e.result.item}</p>
               <p className="text-sm text-stone-500">
-                {rm(e.result.price)} · {e.result.instalments} mo · {e.result.busiestMonth} was{" "}
-                {e.result.busiestPercent >= 999 ? "over 100%" : e.result.busiestPercent + "%"} of spare
+                {rm(e.result.price)} · {e.result.instalments} mo · {e.result.busiestMonth} you'd owe{" "}
+                {e.result.busiestPercent >= 999 ? "over 100%" : e.result.busiestPercent + "%"} of your spare money
               </p>
             </div>
             <span className="text-xs text-stone-400">

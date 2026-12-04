@@ -26,7 +26,7 @@ export function fallbackMessage(r: CheckResult, lang: Settings["language"], age:
     return `Hai, aku diri kau ${age} tahun nanti. ${r.item} ni ${rm(r.monthly)} sebulan selama ${r.instalments} bulan. Bulan paling penuh ialah ${r.busiestMonth}: ${rm(r.busiestDue)} keluar dari duit lebih ${rm(r.spare)} — itu ${pct}. ${advice} Aku tahu kau boleh.`;
   }
   if (lang === "manglish") {
-    return `Eh, me your future self ${age} years from now la. This ${r.item} is ${rm(r.monthly)}/month for ${r.instalments} months. Busiest month is ${r.busiestMonth}: ${rm(r.busiestDue)} gone from your ${rm(r.spare)} spare — that's ${pct} leh. ${advice} Trust me, I've seen it.`;
+    return `Eh, me your future self ${age} years from now la. This ${r.item} is ${rm(r.monthly)}/month for ${r.instalments} months. In ${r.busiestMonth} you'll owe the most: ${rm(r.busiestDue)} gone from your ${rm(r.spare)} spare — that's ${pct} leh. ${advice} Trust me, I've seen it.`;
   }
   return `Hi, it's you, ${age} years older and wiser. This ${r.item} works out to ${rm(r.monthly)} a month for ${r.instalments} months. Your busiest month will be ${r.busiestMonth}, when ${rm(r.busiestDue)} leaves your ${rm(r.spare)} of spare money — that's ${pct}. ${advice} I believe in you.`;
 }

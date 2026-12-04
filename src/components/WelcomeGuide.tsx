@@ -5,7 +5,7 @@ export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
     {
       n: "1",
       title: "Set your money basics",
-      body: "In Settings, add your take-home pay and fixed costs (rent, bills, transport). Esok uses this to work out your spare money each month.",
+      body: "In Settings, add how much money you get each month and how much is already spent (rent, bills, transport). Esok works out what's left to play with.",
     },
     {
       n: "2",
