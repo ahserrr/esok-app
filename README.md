@@ -1,32 +1,50 @@
-# React + TypeScript + Vite
+# Esok
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Your future self, 7 years older, helps you decide before you tap "Pay Later".**
 
-Currently, two official plugins are available:
+Esok is a mobile-first web app for young Malaysians juggling Buy Now Pay Later apps (ShopeePayLater, Grab PayLater, SPayLater, Atome...). Instead of being surprised on payday, you ask your future self first.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it does
 
-## React Compiler
+1. **My plans** — add/edit/delete BNPL plans (app, monthly RM, months left, due day). Shows total due this month and a 6-month bar chart.
+2. **"Should I buy this?" check** — enter item, price, instalment length (3/6/12 months, optional fee %). Esok stacks it on your existing plans and works out the busiest month as a % of your spare money (take-home pay − fixed costs, set once in Settings).
+   - ≤ 25% → **fine** (go ahead)
+   - 25–40% → **tight** (pick a shorter plan)
+   - > 40% → **risky** (save first)
+3. **Future You message** — the numbers are sent to the ILMU model, which replies as you at 27: warm, a little funny, never shaming, always mentioning the busiest month, two real numbers, and one action. Bahasa Melayu, English or Manglish.
+4. **Read it out loud** — plays the message with the browser's speech synthesis.
+5. **Decision log** — tap "Bought it", "Saved first" or "Skipped" after each check. A stats card shows checks, purchases avoided, and RM not borrowed.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Privacy
 
-## Expanding the Oxlint configuration
+All your data stays in your phone's localStorage. When you ask Future You, **only numbers** (amounts, months, percentages) go to the AI — built server-side, so no user text reaches the model. No login, no tracking.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Run locally
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+For the AI message locally, create `.env.local`:
+
+```
+ILMU_API_KEY=your-ilmu-api-key
+```
+
+## Deploy to Vercel
+
+```bash
+npm i -g vercel
+vercel link
+vercel env add ILMU_API_KEY production
+vercel deploy --prod
+```
+
+The AI call lives in `api/future-you.ts` (a serverless function) so the key never reaches the browser. If the AI fails or takes >12s, a same-numbers template message is used instead — the app never breaks.
+
+## Stack
+
+React 18 + Vite + TypeScript + Tailwind, Vercel serverless function, Web Speech API, installable PWA.
+
+Live: **https://esok.vercel.app**
