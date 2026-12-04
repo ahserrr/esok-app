@@ -149,10 +149,10 @@ function template(
 ): string {
   const pct = busiestPercentText(pctText);
   if (language === "bm") {
-    return `Hai, aku diri kau ${AGE} tahun nanti. Bayaran ni ${fmt(monthly)} sebulan selama ${instalments} bulan. Bulan paling penuh ialah ${busiestMonth}: ${fmt(busiestDue)} keluar dari duit lebih ${fmt(spare)} — itu ${pct}. ${bmVerdict(verdict)} Aku percaya kau boleh.`;
+    return `Hai, aku diri kau ${AGE} tahun nanti. Bayaran ni ${fmt(monthly)} sebulan selama ${instalments} bulan. Bulan kau berhutang paling banyak ialah ${busiestMonth}: ${fmt(busiestDue)} keluar dari duit lebih ${fmt(spare)} — itu ${pct}. ${bmVerdict(verdict)} Aku percaya kau boleh.`;
   }
   if (language === "manglish") {
-    return `Eh, it's me, you ${AGE} years from now lah. This one is ${fmt(monthly)}/month for ${instalments} months. Busiest month ${busiestMonth}: ${fmt(busiestDue)} gone from your ${fmt(spare)} spare — ${pct} leh. ${manglishVerdict(verdict)} Trust me ok.`;
+    return `Eh, it's me, you ${AGE} years from now lah. This one is ${fmt(monthly)}/month for ${instalments} months. In ${busiestMonth} you owe the most: ${fmt(busiestDue)}, gone from your ${fmt(spare)} spare — ${pct} leh. ${manglishVerdict(verdict)} Trust me ok.`;
   }
   return `Hi, it's you, ${AGE} years older. This works out to ${fmt(monthly)} a month for ${instalments} months. In ${busiestMonth} you'll owe the most: ${fmt(busiestDue)}, out of your ${fmt(spare)} spare money — that's ${pct}. ${enVerdict(verdict)} I believe in you.`;
 }
