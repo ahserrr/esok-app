@@ -36,7 +36,7 @@ export default function Avatar({
       <path d="M16 56 q16 -14 32 0 l0 4 -32 0 z" fill="#16a34a" />
 
       <motion.g
-        style={{ originX: "32px", originY: "40px" }}
+        style={{ originX: 0.5, originY: 1 }}
         animate={
           !live
             ? undefined
@@ -54,7 +54,7 @@ export default function Avatar({
 
         {/* eyes (blink) */}
         <motion.g
-          style={{ originX: "32px", originY: "25px" }}
+          style={{ originX: 0.5, originY: 0.5 }}
           animate={
             live
               ? mood === "thinking"
@@ -85,7 +85,7 @@ export default function Avatar({
             rx="3.5"
             ry="2.5"
             fill="#8a5a3b"
-            style={{ originX: "32px", originY: "33px" }}
+            style={{ originX: 0.5, originY: 0.5 }}
             animate={{ scaleY: [0.3, 1, 0.5, 0.9, 0.3] }}
             transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut" }}
           />
