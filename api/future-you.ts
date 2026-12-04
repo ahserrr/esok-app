@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { callIlmu } from "./_ilmu.js";
 
 type Lang = "bm" | "en" | "manglish";
 
@@ -39,37 +40,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 11000);
-  try {
-    const r = await fetch("https://api.ilmu.ai/anthropic/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: "ilmu-glm-5.3-flash",
-        max_tokens: 300,
-        system: buildSystem(language),
-        messages: [{ role: "user", content: prompt }],
-      }),
-    });
-    if (!r.ok) throw new Error("ilmu status " + r.status);
-    const data = await r.json();
-    const text: string | undefined = data?.content?.find((c: { type: string }) => c.type === "text")?.text;
-    if (!text) throw new Error("no text");
-    const message = text.trim().slice(0, 600);
-    res.status(200).json({ message, source: "ai" });
-  } catch {
+  const result = await callIlmu({
+    key,
+    tag: "future-you",
+    system: buildSystem(language),
+    messages: [{ role: "user", content: prompt }],
+  });
+  if (result.ok) {
+    res.status(200).json({ message: result.text.slice(0, 600), source: "ai", ms: result.ms });
+  } else {
     res.status(200).json({
       message: template(language, verdict, monthly, instalments, busiestMonth, busiestDue, spare, pctText),
       source: "template",
+      fallbackReason: result.reason,
     });
-  } finally {
-    clearTimeout(timer);
   }
 }
 

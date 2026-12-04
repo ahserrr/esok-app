@@ -1,7 +1,7 @@
 {
   "functions": {
-    "api/future-you.ts": {
-      "maxDuration": 15
-    }
+    "api/future-you.ts": { "maxDuration": 30 },
+    "api/chat.ts": { "maxDuration": 30 },
+    "api/tts.ts": { "maxDuration": 30 }
   }
 }
