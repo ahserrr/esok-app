@@ -64,17 +64,23 @@ export default function SettingsView({
         </p>
       </div>
 
-      <button
-        onClick={() => {
-          if (confirm("Reset everything? All plans, checks and stats will be deleted from this phone.")) {
-            resetAll();
-            onReset();
-          }
-        }}
-        className="w-full py-4 rounded-2xl bg-red-50 text-red-600 font-semibold"
-      >
-        Reset my data
-      </button>
+      <div className="bg-white rounded-2xl p-4 shadow-sm">
+        <h2 className="font-semibold mb-1">Start fresh</h2>
+        <p className="text-sm text-stone-500 mb-3">
+          Deletes every plan, check and stat from this phone. This can't be undone.
+        </p>
+        <button
+          onClick={() => {
+            if (confirm("Delete everything? All plans, checks and stats will be gone from this phone.")) {
+              resetAll();
+              onReset();
+            }
+          }}
+          className="w-full py-3.5 rounded-2xl bg-red-50 text-red-600 font-semibold active:bg-red-100"
+        >
+          🗑 Reset my data
+        </button>
+      </div>
     </div>
   );
 }

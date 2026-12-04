@@ -31,7 +31,8 @@ export default function LogView({
         </div>
         {checks === 0 && (
           <p className="mt-2 text-sm text-stone-500">
-            Run a check and tap what you decided — it shows up here.
+            Nothing here yet. Go to <span className="font-semibold text-accent-700">Check</span>, run one,
+            and tap what you decided — every check lands here.
           </p>
         )}
       </div>
@@ -51,7 +52,15 @@ export default function LogView({
             </span>
           </div>
           {e.decision ? (
-            <p className="mt-2 text-sm font-medium">{label[e.decision]}</p>
+            <div className="mt-2 flex justify-between items-center">
+              <p className="text-sm font-medium">{label[e.decision]}</p>
+              <button
+                onClick={() => setLog(log.filter((x) => x.id !== e.id))}
+                className="text-xs text-stone-400 underline"
+              >
+                Remove
+              </button>
+            </div>
           ) : (
             <div className="mt-2 grid grid-cols-3 gap-2">
               <button onClick={() => decide(e.id, "bought")} className="py-2 rounded-xl bg-accent-500 text-white text-sm font-semibold">Bought</button>

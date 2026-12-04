@@ -5,6 +5,7 @@ import PlansView from "./components/PlansView";
 import CheckView from "./components/CheckView";
 import LogView from "./components/LogView";
 import SettingsView from "./components/SettingsView";
+import WelcomeGuide from "./components/WelcomeGuide";
 import Avatar from "./components/Avatar";
 
 type Tab = "plans" | "check" | "log" | "settings";
@@ -14,16 +15,23 @@ export default function App() {
   const [plans, setPlansState] = useState<Plan[]>([]);
   const [settings, setSettingsState] = useState<Settings>(defaultSettings);
   const [log, setLogState] = useState<LogEntry[]>([]);
+  const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
     setPlansState(loadPlans());
     setSettingsState(loadSettings());
     setLogState(loadLog());
+    if (!localStorage.getItem("esok.seenGuide")) setShowGuide(true);
   }, []);
 
   const setPlans = (p: Plan[]) => { setPlansState(p); savePlans(p); };
   const setSettings = (s: Settings) => { setSettingsState(s); saveSettings(s); };
   const setLog = (l: LogEntry[]) => { setLogState(l); saveLog(l); };
+
+  function closeGuide() {
+    localStorage.setItem("esok.seenGuide", "1");
+    setShowGuide(false);
+  }
 
   function onChecked(r: CheckResult) {
     setLog([
@@ -38,21 +46,28 @@ export default function App() {
     if (pending) setLog(log.map((e) => (e.id === pending.id ? { ...e, decision: d } : e)));
   }
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: "plans", label: "Plans" },
-    { key: "check", label: "Check" },
-    { key: "log", label: "Log" },
-    { key: "settings", label: "Settings" },
+  const tabs: { key: Tab; label: string; icon: string }[] = [
+    { key: "plans", label: "Plans", icon: "📋" },
+    { key: "check", label: "Check", icon: "🔍" },
+    { key: "log", label: "Log", icon: "📓" },
+    { key: "settings", label: "Settings", icon: "⚙️" },
   ];
 
   return (
     <div className="max-w-md mx-auto min-h-screen pb-24">
       <header className="flex items-center gap-3 px-4 pt-5 pb-3">
         <Avatar size={44} />
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-bold leading-tight">Esok</h1>
           <p className="text-xs text-stone-500">Your future self, 7 years older</p>
         </div>
+        <button
+          onClick={() => setShowGuide(true)}
+          aria-label="How Esok works"
+          className="w-9 h-9 rounded-full bg-stone-100 text-stone-500 font-bold active:bg-stone-200"
+        >
+          ?
+        </button>
       </header>
 
       <main className="px-4">
@@ -81,14 +96,17 @@ export default function App() {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`flex-1 py-3 text-sm font-medium ${
+            className={`flex-1 py-2.5 text-xs font-medium ${
               tab === t.key ? "text-accent-600 border-t-2 border-accent-500 -mt-px" : "text-stone-400"
             }`}
           >
+            <span className="block text-lg leading-tight" aria-hidden="true">{t.icon}</span>
             {t.label}
           </button>
         ))}
       </nav>
+
+      {showGuide && <WelcomeGuide onClose={closeGuide} />}
     </div>
   );
 }

@@ -24,17 +24,23 @@ export default function PlansView({
   return (
     <div className="space-y-4">
       <section className="bg-white rounded-2xl p-4 shadow-sm">
-        <p className="text-sm text-stone-500">Due this month</p>
+        <p className="text-sm text-stone-500">You owe this month (all apps)</p>
         <p className="text-4xl font-bold text-accent-700">{rm(totalNow)}</p>
-        {plans.length === 0 && (
+        {plans.length === 0 ? (
           <p className="mt-2 text-sm text-stone-500">
-            No plans yet. Add one below, or run a "Should I buy this?" check.
+            Nothing here yet — tap <span className="font-semibold text-accent-700">+ Add plan</span> below
+            to list each pay-later you're still paying off.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-stone-500">
+            Across {plans.length} plan{plans.length > 1 ? "s" : ""}. Next payment: day {plans.map((p) => p.dueDay).sort((a, b) => a - b)[0]}.
           </p>
         )}
       </section>
 
       <section className="bg-white rounded-2xl p-4 shadow-sm">
-        <h2 className="font-semibold mb-3">Next 6 months</h2>
+        <h2 className="font-semibold">What's coming</h2>
+        <p className="text-sm text-stone-500 mb-3">Monthly totals for the next 6 months</p>
         <div className="flex items-end gap-2 h-36">
           {projection.map((m, i) => (
             <div key={m.label} className="flex-1 flex flex-col items-center gap-1">
