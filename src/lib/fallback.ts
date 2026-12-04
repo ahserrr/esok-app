@@ -28,5 +28,5 @@ export function fallbackMessage(r: CheckResult, lang: Settings["language"], age:
   if (lang === "manglish") {
     return `Eh, me your future self ${age} years from now la. This ${r.item} is ${rm(r.monthly)}/month for ${r.instalments} months. In ${r.busiestMonth} you'll owe the most: ${rm(r.busiestDue)} gone from your ${rm(r.spare)} spare — that's ${pct} leh. ${advice} Trust me, I've seen it.`;
   }
-  return `Hi, it's you, ${age} years older and wiser. This ${r.item} works out to ${rm(r.monthly)} a month for ${r.instalments} months. In ${r.busiestMonth} you will owe the most: ${rm(r.busiestDue)} leaves your ${rm(r.spare)} of spare money — that's ${pct}. ${advice} I believe in you.`;
+  return `Hi, it's you, ${age} years older and wiser. This ${r.item} works out to ${rm(r.monthly)} a month for ${r.instalments} months. In ${r.busiestMonth} you will owe the most: ${rm(r.busiestDue)}, out of your ${rm(r.spare)} spare money — that's ${pct}. ${advice} I believe in you.`;
 }
