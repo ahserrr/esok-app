@@ -22,6 +22,7 @@ export default function App() {
     localStorage.getItem("esok.seenStart") || new URLSearchParams(location.search).has("app") ? "app" : "start",
   );
   const [autoChallenge, setAutoChallenge] = useState<"demo" | "mine" | null>(null);
+  const [addPlanSignal, setAddPlanSignal] = useState(0);
   const [largeText, setLargeText] = useState(() => localStorage.getItem("esok.largeText") === "1");
 
   useEffect(() => {
@@ -91,8 +92,8 @@ export default function App() {
   const tabs: { key: Tab; label: string; icon: string }[] = [
     { key: "plans", label: "Plans", icon: "📋" },
     { key: "ask", label: "Ask", icon: "💬" },
-    { key: "challenge", label: "Challenge", icon: "🎯" },
     { key: "log", label: "Log", icon: "📓" },
+    { key: "challenge", label: "Challenge", icon: "🎯" },
     { key: "settings", label: "Settings", icon: "⚙️" },
   ];
 
@@ -142,9 +143,12 @@ export default function App() {
       <>
         {header}
         <StartScreen
-          onChallenge={() => { setAutoChallenge("demo"); enterApp("challenge"); }}
-          onAsk={() => enterApp("ask")}
-          onOwnNumbers={() => enterApp("settings")}
+          settings={settings}
+          setSettings={setSettings}
+          plansCount={plans.length}
+          onAddPlans={() => { enterApp("plans"); if (plans.length === 0) setAddPlanSignal((n) => n + 1); }}
+          onOpenPlanner={() => enterApp("ask")}
+          onChallenge={() => enterApp("challenge")}
           onJudge={startJudge}
         />
         {showGuide && <WelcomeGuide onClose={closeGuide} />}
@@ -159,7 +163,7 @@ export default function App() {
       {/* Views stay mounted so switching tabs never wipes a check or a chat. */}
       <main className="px-4">
         <div hidden={tab !== "plans"}>
-          <PlansView plans={plans} setPlans={setPlans} settings={settings} />
+          <PlansView plans={plans} setPlans={setPlans} settings={settings} goToSettings={() => setTab("settings")} openAddSignal={addPlanSignal} />
         </div>
         <div hidden={tab !== "ask"}>
           <AskView
