@@ -4,11 +4,12 @@ import { loadPlans, savePlans, loadSettings, saveSettings, loadLog, saveLog, def
 import PlansView from "./components/PlansView";
 import CheckView from "./components/CheckView";
 import LogView from "./components/LogView";
+import ChatView from "./components/ChatView";
 import SettingsView from "./components/SettingsView";
 import WelcomeGuide from "./components/WelcomeGuide";
 import Avatar from "./components/Avatar";
 
-type Tab = "plans" | "check" | "log" | "settings";
+type Tab = "plans" | "check" | "chat" | "log" | "settings";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("plans");
@@ -49,6 +50,7 @@ export default function App() {
   const tabs: { key: Tab; label: string; icon: string }[] = [
     { key: "plans", label: "Plans", icon: "📋" },
     { key: "check", label: "Check", icon: "🔍" },
+    { key: "chat", label: "Chat", icon: "💬" },
     { key: "log", label: "Log", icon: "📓" },
     { key: "settings", label: "Settings", icon: "⚙️" },
   ];
@@ -81,6 +83,7 @@ export default function App() {
             onDecision={handleDecision}
           />
         )}
+        {tab === "chat" && <ChatView result={null} settings={settings} log={log} />}
         {tab === "log" && <LogView log={log} setLog={setLog} />}
         {tab === "settings" && (
           <SettingsView

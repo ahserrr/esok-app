@@ -56,7 +56,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
     if (!r.ok) throw new Error("ilmu status " + r.status);
     const data = await r.json();
-    const text: string | undefined = data?.content?.[0]?.text;
+    const text: string | undefined = data?.content?.find((c: { type: string }) => c.type === "text")?.text;
     if (!text) throw new Error("no text");
     const message = text.trim().slice(0, 600);
     res.status(200).json({ message, source: "ai" });
