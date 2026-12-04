@@ -2,6 +2,8 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import Avatar from "./Avatar";
 import { DEMO_PERSONA } from "../lib/scenarios";
+import { rm } from "../lib/calc";
+import type { Settings } from "../types";
 
 const STATS = [
   {
@@ -25,17 +27,26 @@ const STATS = [
 ];
 
 export default function StartScreen({
+  settings,
+  setSettings,
+  plansCount,
   onChallenge,
   onAsk,
-  onOwnNumbers,
+  onAddPlans,
   onJudge,
 }: {
-  onChallenge: () => void;
+  settings: Settings;
+  setSettings: (s: Settings) => void;
+  plansCount: number;
+  onChallenge: (mode: "mine" | "demo") => void;
   onAsk: () => void;
-  onOwnNumbers: () => void;
+  onAddPlans: () => void;
   onJudge: () => void;
 }) {
   const [agreed, setAgreed] = useState(false);
+  const [mode, setMode] = useState<"mine" | "demo">("mine");
+  const spare = Math.max(0, settings.takeHome - settings.fixedCosts);
+  const ready = mode === "demo" || settings.takeHome > 0;
 
   return (
     <div className="max-w-6xl mx-auto px-4 pb-16">
@@ -89,22 +100,63 @@ export default function StartScreen({
           </div>
         </div>
 
-        {/* Right: start card */}
+        {/* Right: start card — your money first */}
         <section className="card p-5 lg:col-start-2 lg:row-start-1 lg:row-span-2" aria-labelledby="start-title">
-          <h2 id="start-title" className="text-2xl font-extrabold">Who's playing?</h2>
-          <p className="text-sm text-stone-600">No name, phone number or account needed.</p>
+          <p className="eyebrow">Step 1 · about 20 seconds</p>
+          <h2 id="start-title" className="text-2xl font-extrabold mt-1">Start with your money</h2>
+          <p className="text-sm text-stone-600">
+            Future You needs two numbers to judge any buy. No name or account, and they never leave this phone.
+          </p>
 
-          <div className="mt-4 rounded-xl border-2 border-ink p-3 flex gap-3 items-center">
-            <span className="text-3xl" aria-hidden="true">🎓</span>
-            <div className="flex-1">
-              <p className="font-semibold">{DEMO_PERSONA.name}</p>
-              <p className="text-xs text-stone-600">{DEMO_PERSONA.blurb}</p>
-            </div>
-            <span className="tag border-ink text-ink">Sample</span>
+          <div
+            className={`mt-4 rounded-xl p-3 space-y-3 border-2 transition ${mode === "mine" ? "border-ink" : "border-stone-300"}`}
+            onFocus={() => setMode("mine")}
+          >
+            <MoneyField
+              label="Money you get each month"
+              hint="After tax: salary, PTPTN, allowance, part-time"
+              value={settings.takeHome}
+              onChange={(v) => setSettings({ ...settings, takeHome: v })}
+              autoFocus
+            />
+            <MoneyField
+              label="Must-pay costs each month"
+              hint="Rent, food, transport, phone, bills you can't skip"
+              value={settings.fixedCosts}
+              onChange={(v) => setSettings({ ...settings, fixedCosts: v })}
+            />
+            {settings.takeHome > 0 && (
+              <p
+                className={`text-sm rounded-lg px-3 py-2 ${
+                  settings.fixedCosts > settings.takeHome ? "bg-red-50 text-red-700" : "bg-accent-50 text-accent-900"
+                }`}
+                aria-live="polite"
+              >
+                {settings.fixedCosts > settings.takeHome
+                  ? `⚠️ Your must-pay costs are ${rm(settings.fixedCosts - settings.takeHome)} more than you get. Any Pay Later will be risky.`
+                  : <>👉 Spare money: <b>{rm(spare)}</b> a month. This is what Pay Later eats into.</>}
+              </p>
+            )}
+            <button onClick={onAddPlans} className="text-sm font-semibold underline text-left">
+              {plansCount > 0
+                ? `Already paying ${plansCount} Pay Later plan${plansCount > 1 ? "s" : ""}. Edit them →`
+                : "Already paying any Pay Later? Add those plans too (optional) →"}
+            </button>
           </div>
-          <button onClick={onOwnNumbers} className="mt-2 w-full rounded-xl border border-stone-300 p-3 text-left text-sm hover:bg-stone-50">
-            <b>Use my own numbers instead</b>
-            <span className="block text-stone-600">Set your income and costs, then play or ask.</span>
+
+          <button
+            onClick={() => setMode("demo")}
+            aria-pressed={mode === "demo"}
+            className={`mt-2 w-full rounded-xl p-3 flex gap-3 items-center text-left border-2 transition ${
+              mode === "demo" ? "border-ink" : "border-stone-300 hover:bg-stone-50"
+            }`}
+          >
+            <span className="text-2xl" aria-hidden="true">🎓</span>
+            <span className="flex-1">
+              <span className="block text-sm font-semibold">Just looking? Play as {DEMO_PERSONA.name}</span>
+              <span className="block text-xs text-stone-600">{DEMO_PERSONA.blurb}</span>
+            </span>
+            <span className="tag border-ink text-ink">Sample</span>
           </button>
 
           <label className="mt-4 flex gap-3 items-start rounded-xl border border-stone-300 p-3 text-sm cursor-pointer">
@@ -114,13 +166,28 @@ export default function StartScreen({
             </span>
           </label>
           <button
-            onClick={onChallenge}
-            disabled={!agreed}
+            onClick={() => onChallenge(mode)}
+            disabled={!agreed || !ready}
             className="mt-3 w-full py-4 rounded-2xl bg-ink text-white font-semibold text-lg disabled:opacity-35"
           >
-            Start the challenge (about 5 minutes) →
+            {mode === "demo" ? `Start as ${DEMO_PERSONA.name.split(",")[0]} (about 5 minutes) →` : "Start the challenge (about 5 minutes) →"}
           </button>
-          {!agreed && <p className="text-xs text-stone-600 mt-1">Tick the box above to start.</p>}
+          <button
+            onClick={onAsk}
+            disabled={mode !== "mine" || settings.takeHome <= 0}
+            className="mt-2 w-full py-3 rounded-2xl border border-ink font-semibold disabled:opacity-35"
+          >
+            Or ask Future You about a buy now
+          </button>
+          <p className="text-xs text-stone-600 mt-1">
+            {!ready
+              ? "Fill in the money you get each month, or play as the sample student."
+              : !agreed
+                ? "Tick the box above to start."
+                : mode === "mine"
+                  ? `Future You will use your numbers: ${rm(spare)} spare a month.`
+                  : "Using the sample student's numbers."}
+          </p>
 
           <h3 className="font-semibold mt-6">What happens in 5 minutes</h3>
           <ol className="mt-2 space-y-3">
@@ -141,5 +208,39 @@ export default function StartScreen({
         </section>
       </div>
     </div>
+  );
+}
+
+function MoneyField({
+  label,
+  hint,
+  value,
+  onChange,
+  autoFocus = false,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  onChange: (v: number) => void;
+  autoFocus?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className="block text-sm font-semibold">{label}</span>
+      <span className="block text-xs text-stone-600">{hint}</span>
+      <span className="mt-1 flex items-center rounded-xl border border-stone-300 bg-white focus-within:border-ink">
+        <span className="pl-3 font-mono text-stone-500">RM</span>
+        <input
+          type="number"
+          inputMode="decimal"
+          min={0}
+          value={value || ""}
+          autoFocus={autoFocus}
+          onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
+          placeholder="0"
+          className="w-full bg-transparent px-2 py-3 text-lg outline-none"
+        />
+      </span>
+    </label>
   );
 }

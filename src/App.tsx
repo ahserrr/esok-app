@@ -142,9 +142,12 @@ export default function App() {
       <>
         {header}
         <StartScreen
-          onChallenge={() => { setAutoChallenge("demo"); enterApp("challenge"); }}
+          settings={settings}
+          setSettings={setSettings}
+          plansCount={plans.length}
+          onChallenge={(m) => { setAutoChallenge(m); enterApp("challenge"); }}
           onAsk={() => enterApp("ask")}
-          onOwnNumbers={() => enterApp("settings")}
+          onAddPlans={() => enterApp("plans")}
           onJudge={startJudge}
         />
         {showGuide && <WelcomeGuide onClose={closeGuide} />}
