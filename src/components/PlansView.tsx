@@ -11,12 +11,21 @@ export default function PlansView({
   plans,
   setPlans,
   settings,
+  goToSettings,
+  openAddSignal = 0,
 }: {
   plans: Plan[];
   setPlans: (p: Plan[]) => void;
   settings: Settings;
+  goToSettings: () => void;
+  openAddSignal?: number;
 }) {
   const [editing, setEditing] = useState<Plan | "new" | null>(null);
+  // Coming from the start screen's "Add my Pay Later plans" opens the form straight away.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (openAddSignal > 0) setEditing("new");
+  }, [openAddSignal]);
   const [roastSeed] = useState(() => Math.random());
   const projection = monthlyProjection(plans, 6);
   const totalNow = projection[0].total;
@@ -33,6 +42,21 @@ export default function PlansView({
 
   return (
     <div className="space-y-4">
+      <button onClick={goToSettings} className="w-full card px-4 py-3 flex items-center gap-3 text-left">
+        <span className="text-xl" aria-hidden="true">💰</span>
+        {settings.takeHome > 0 ? (
+          <span className="flex-1 text-sm">
+            <span className="block text-stone-600">Your money each month</span>
+            <span className="font-semibold">
+              {rm(settings.takeHome)} in · {rm(settings.fixedCosts)} must-pay · <span className="text-accent-700">{rm(spare)} spare</span>
+            </span>
+          </span>
+        ) : (
+          <span className="flex-1 text-sm font-semibold text-red-700">Add your take-home money first, so Future You can judge your plans.</span>
+        )}
+        <span className="text-sm font-semibold underline">Edit</span>
+      </button>
+
       <section className="card p-4">
         <p className="text-sm text-stone-600">You owe this month (all apps)</p>
         <p className="text-4xl font-bold text-accent-700">{rm(totalNow)}</p>
