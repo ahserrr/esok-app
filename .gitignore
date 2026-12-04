@@ -3,3 +3,6 @@ dist
 .vercel
 *.local
 fy-test.cjs
+
+.vercel
+.env*

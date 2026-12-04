@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { CheckResult, Settings } from "../types";
 import { rm } from "../lib/calc";
 import { fallbackMessage } from "../lib/fallback";
@@ -19,6 +19,9 @@ export default function FutureYou({
   const [source, setSource] = useState<"ai" | "template" | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [speaking, setSpeaking] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speakingRef = useRef(false);
+  speakingRef.current = speaking;
   const age = 20 + 7;
 
   async function fetchMessage() {
@@ -59,16 +62,47 @@ export default function FutureYou({
   function speak() {
     if (!msg) return;
     if (speaking) {
+      audioRef.current?.pause();
       speechSynthesis.cancel();
       setSpeaking(false);
       return;
     }
-    const u = new SpeechSynthesisUtterance(msg);
+    setSpeaking(true);
+    // Real voice first: ILMU TTS via serverless function.
+    const audio = new Audio("/api/tts");
+    audioRef.current = audio;
+    fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: msg, voice: "coral" }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("tts failed");
+        return res.blob();
+      })
+      .then((blob) => {
+        audio.src = URL.createObjectURL(blob);
+        audio.onended = () => setSpeaking(false);
+        audio.onerror = () => {
+          browserSpeak();
+          audioRef.current = null;
+        };
+        return audio.play();
+      })
+      .catch(() => {
+        if (speakingRef.current) {
+          audioRef.current = null;
+          browserSpeak();
+        }
+      });
+  }
+
+  function browserSpeak() {
+    const u = new SpeechSynthesisUtterance(msg!);
     u.lang = settings.language === "bm" ? "ms-MY" : "en-MY";
     u.rate = 0.95;
     u.onend = () => setSpeaking(false);
     u.onerror = () => setSpeaking(false);
-    setSpeaking(true);
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   }
