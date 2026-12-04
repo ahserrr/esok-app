@@ -1,7 +1,33 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+html.large-text {
+  font-size: 18px;
+}
+
 body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+  @apply bg-paper text-ink antialiased font-sans;
+}
+
+h1, h2, h3 {
+  @apply font-display;
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-stone-300/70 rounded-2xl;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-accent-700;
+  }
+  .tag {
+    @apply font-mono text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border;
+  }
 }

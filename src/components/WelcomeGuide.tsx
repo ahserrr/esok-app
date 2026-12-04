@@ -28,6 +28,11 @@ export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
     },
     {
       n: "4",
+      title: "Practise in the Challenge",
+      body: "Six Pay Later moments land on a practice phone. Decide, see the maths, and get your Money Discipline score.",
+    },
+    {
+      n: "5",
       title: "Log what you decided",
       body: "Tap Bought it, Saved first, or Skipped. Your Log keeps count and shows how much you didn't borrow.",
     },

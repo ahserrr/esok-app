@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import type { CheckResult, Decision, Plan, Settings } from "../types";
 import { checkBuy, rm } from "../lib/calc";
-import { fallbackMessage } from "../lib/fallback";
 import { useSpeech } from "../lib/useSpeech";
-import { pickRoast, roastLevel } from "../lib/roast";
+import { roastLevel } from "../lib/roast";
+import { getVerdictMessage } from "../lib/futureYou";
+import AgentTrace from "./AgentTrace";
+import type { VerdictReply } from "../lib/futureYou";
 import Avatar from "./Avatar";
 
 const INSTALMENTS = [3, 6, 12] as const;
-const AGE = 27;
 
 const STARTERS_AFTER_CHECK = [
   "Why is this a bad idea?",
@@ -58,7 +59,7 @@ export default function AskView({
   // check result + Future You's verdict message
   const [result, setResult] = useState<CheckResult | null>(null);
   const [verdictMsg, setVerdictMsg] = useState<string | null>(null);
-  const [verdictSource, setVerdictSource] = useState<"ai" | "template" | null>(null);
+  const [reply, setReply] = useState<VerdictReply | null>(null);
   const [thinking, setThinking] = useState(false);
   const [decision, setDecision] = useState<Decision | null>(null);
 
@@ -94,6 +95,7 @@ export default function AskView({
     setDecision(null);
     setMessages([]);
     setVerdictMsg(null);
+    setReply(null);
     onChecked(r);
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     await fetchVerdict(r);
@@ -102,44 +104,10 @@ export default function AskView({
   async function fetchVerdict(r: CheckResult) {
     const id = ++requestId.current;
     setThinking(true);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    let msg: string;
-    let source: "ai" | "template";
-    try {
-      const res = await fetch("/api/future-you", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          monthly: r.monthly,
-          instalments: r.instalments,
-          busiestMonth: r.busiestMonth,
-          busiestDue: r.busiestDue,
-          spare: r.spare,
-          busiestPercent: r.busiestPercent,
-          verdict: r.verdict,
-          language: settings.language,
-          roast: settings.roast,
-        }),
-      });
-      if (!res.ok) throw new Error("bad status");
-      const data = await res.json();
-      if (!data.message || typeof data.message !== "string") throw new Error("bad body");
-      source = data.source === "ai" ? "ai" : "template";
-      const level = settings.roast ? roastLevel(r.busiestPercent, r.verdict) : null;
-      // The AI writes its own roast; offline templates get one of ours.
-      msg = source === "template" && level ? pickRoast(settings.language, level) + " " + data.message : data.message;
-    } catch {
-      const level = settings.roast ? roastLevel(r.busiestPercent, r.verdict) : null;
-      msg = (level ? pickRoast(settings.language, level) + " " : "") + fallbackMessage(r, settings.language, AGE);
-      source = "template";
-    } finally {
-      clearTimeout(timer);
-    }
+    const rep = await getVerdictMessage(r, settings);
     if (id !== requestId.current) return; // a newer check started
-    setVerdictMsg(msg);
-    setVerdictSource(source);
+    setVerdictMsg(rep.message);
+    setReply(rep);
     setThinking(false);
   }
 
@@ -211,7 +179,7 @@ export default function AskView({
   return (
     <div className="space-y-4 pb-20">
       {/* 1. Check form */}
-      <section className="bg-white rounded-2xl p-4 shadow-sm space-y-3" aria-labelledby="check-title">
+      <section className="card p-4 space-y-3" aria-labelledby="check-title">
         <h2 id="check-title" className="font-semibold">Should I buy this?</h2>
         <Field label="What is it?">
           <input
@@ -274,7 +242,7 @@ export default function AskView({
 
       {/* 2. Result numbers */}
       {result && (
-        <section ref={resultRef} className="bg-white rounded-2xl p-4 shadow-sm scroll-mt-4" aria-live="polite">
+        <section ref={resultRef} className="card p-4 scroll-mt-4" aria-live="polite">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-semibold">{result.item}</p>
             <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${verdictColor}`}>
@@ -288,6 +256,7 @@ export default function AskView({
             <Fact label={`Most you'll owe in a month (${result.busiestMonth})`} value={rm(result.busiestDue)} />
             <Fact label="Your spare money each month" value={rm(result.spare)} />
           </div>
+          <AgentTrace result={result} settings={settings} reply={thinking ? null : reply} />
         </section>
       )}
 
@@ -306,8 +275,10 @@ export default function AskView({
                     </span>
                   )}
                   <p className="leading-relaxed">{verdictMsg}</p>
-                  {verdictSource === "template" && (
-                    <p className="mt-1 text-xs text-stone-500">(offline mode — template message)</p>
+                  {reply?.source === "template" && (
+                    <p className="mt-1 text-xs text-stone-500">
+                      {reply.fallbackReason === "blocked" ? "(safety check swapped in the template message)" : "(offline mode — template message)"}
+                    </p>
                   )}
                   <button
                     onClick={() => toggleSpeak(verdictMsg)}
@@ -371,7 +342,7 @@ export default function AskView({
       )}
 
       {/* 4. Keep talking */}
-      <section className="bg-white rounded-2xl p-4 shadow-sm">
+      <section className="card p-4">
         <div className="flex items-center gap-3 mb-3">
           <Avatar size={36} animated mood={mood} />
           <p className="text-sm text-stone-600">
@@ -398,7 +369,7 @@ export default function AskView({
           e.preventDefault();
           send(input);
         }}
-        className="fixed inset-x-0 max-w-md mx-auto px-4 pb-2 pt-2 bg-gradient-to-t from-stone-50 via-stone-50 to-transparent z-30"
+        className="fixed inset-x-0 max-w-md mx-auto px-4 pb-2 pt-2 bg-gradient-to-t from-paper via-paper to-transparent z-30"
         style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
       >
         <div className="flex gap-2">

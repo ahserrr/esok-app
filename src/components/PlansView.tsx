@@ -33,7 +33,7 @@ export default function PlansView({
 
   return (
     <div className="space-y-4">
-      <section className="bg-white rounded-2xl p-4 shadow-sm">
+      <section className="card p-4">
         <p className="text-sm text-stone-600">You owe this month (all apps)</p>
         <p className="text-4xl font-bold text-accent-700">{rm(totalNow)}</p>
         {plans.length === 0 ? (
@@ -64,7 +64,7 @@ export default function PlansView({
         </section>
       )}
 
-      <section className="bg-white rounded-2xl p-4 shadow-sm">
+      <section className="card p-4">
         <h2 className="font-semibold">What's coming</h2>
         <p className="text-sm text-stone-600 mb-3">Monthly totals for the next 6 months</p>
         {plans.length === 0 ? (
@@ -92,7 +92,7 @@ export default function PlansView({
 
       <section className="space-y-2">
         {plans.map((p) => (
-          <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm flex justify-between items-center">
+          <div key={p.id} className="card p-4 flex justify-between items-center">
             <div>
               <p className="font-semibold">{p.app}</p>
               <p className="text-sm text-stone-600">
