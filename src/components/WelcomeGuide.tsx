@@ -1,6 +1,15 @@
+import { useEffect, useRef } from "react";
 import Avatar from "./Avatar";
 
 export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    buttonRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const steps = [
     {
       n: "1",
@@ -14,8 +23,8 @@ export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
     },
     {
       n: "3",
-      title: "Check before you tap Pay Later",
-      body: "In Check, type the item and price. Esok shows if it's fine, tight, or risky — and Future You (you, 7 years older) will explain why, out loud if you like.",
+      title: "Ask before you tap Pay Later",
+      body: "In Ask, type the item and price. Esok shows if it's fine, tight, or risky — and Future You (you, 7 years older) explains why, out loud if you like. Then keep chatting on the same screen.",
     },
     {
       n: "4",
@@ -25,12 +34,18 @@ export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-3xl p-5 max-w-sm w-full max-h-[85vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guide-title"
+        className="bg-white rounded-3xl p-5 max-w-sm w-full max-h-[85vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center gap-3 mb-1">
-          <Avatar size={48} />
+          <Avatar size={48} animated />
           <div>
-            <h2 className="text-lg font-bold">Hi, I'm Future You 👋</h2>
+            <h2 id="guide-title" className="text-lg font-bold">Hi, I'm Future You 👋</h2>
             <p className="text-xs text-stone-500">27 years old, 7 years from now</p>
           </div>
         </div>
@@ -45,17 +60,18 @@ export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
               </span>
               <div>
                 <p className="font-semibold text-sm">{s.title}</p>
-                <p className="text-sm text-stone-500">{s.body}</p>
+                <p className="text-sm text-stone-600">{s.body}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className="text-xs text-stone-400 mb-4">
-          🔒 Your data stays on this phone. Only numbers are sent to the AI — never your name or your list.
+        <p className="text-xs text-stone-500 mb-4">
+          🔒 Your data stays on this phone. Only numbers and your questions go to the AI — never your name, items or list.
         </p>
         <button
+          ref={buttonRef}
           onClick={onClose}
-          className="w-full py-4 rounded-2xl bg-accent-500 text-white font-semibold text-lg active:bg-accent-600"
+          className="w-full py-4 rounded-2xl bg-accent-600 text-white font-semibold text-lg active:bg-accent-700"
         >
           Let's go
         </button>

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Plan } from "../types";
 import { rm, monthlyProjection } from "../lib/calc";
 import { uid } from "../lib/storage";
 
-const APP_PRESETS = ["ShopeePayLater", "Grab PayLater", "SPayLater", "Atome", "Other"];
+// SPayLater is Shopee's pay-later, so it is listed once.
+const APP_PRESETS = ["SPayLater", "Grab PayLater", "Atome", "Other"];
 
 export default function PlansView({
   plans,
@@ -17,6 +18,8 @@ export default function PlansView({
   const totalNow = projection[0].total;
   const max = Math.max(...projection.map((p) => p.total), 1);
 
+  const closeForm = useCallback(() => setEditing(null), []);
+
   function remove(id: string) {
     if (confirm("Delete this plan?")) setPlans(plans.filter((p) => p.id !== id));
   }
@@ -24,15 +27,15 @@ export default function PlansView({
   return (
     <div className="space-y-4">
       <section className="bg-white rounded-2xl p-4 shadow-sm">
-        <p className="text-sm text-stone-500">You owe this month (all apps)</p>
+        <p className="text-sm text-stone-600">You owe this month (all apps)</p>
         <p className="text-4xl font-bold text-accent-700">{rm(totalNow)}</p>
         {plans.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-500">
+          <p className="mt-2 text-sm text-stone-600">
             Nothing here yet — tap <span className="font-semibold text-accent-700">+ Add plan</span> below
             to list each pay-later you're still paying off.
           </p>
         ) : (
-          <p className="mt-2 text-sm text-stone-500">
+          <p className="mt-2 text-sm text-stone-600">
             Across {plans.length} plan{plans.length > 1 ? "s" : ""}. Next payment: day {plans.map((p) => p.dueDay).sort((a, b) => a - b)[0]}.
           </p>
         )}
@@ -40,19 +43,28 @@ export default function PlansView({
 
       <section className="bg-white rounded-2xl p-4 shadow-sm">
         <h2 className="font-semibold">What's coming</h2>
-        <p className="text-sm text-stone-500 mb-3">Monthly totals for the next 6 months</p>
-        <div className="flex items-end gap-2 h-36">
-          {projection.map((m, i) => (
-            <div key={m.label} className="flex-1 flex flex-col items-center gap-1">
-              <span className="text-[10px] text-stone-500">{m.total > 0 ? rm(m.total) : ""}</span>
-              <div
-                className={`w-full rounded-t-md ${i === 0 ? "bg-accent-500" : "bg-accent-100"}`}
-                style={{ height: `${Math.max((m.total / max) * 100, m.total > 0 ? 6 : 2)}%` }}
-              />
-              <span className="text-[10px] text-stone-500">{m.label}</span>
-            </div>
-          ))}
-        </div>
+        <p className="text-sm text-stone-600 mb-3">Monthly totals for the next 6 months</p>
+        {plans.length === 0 ? (
+          <div className="h-36 rounded-xl border-2 border-dashed border-stone-200 flex items-center justify-center text-sm text-stone-600 text-center px-6">
+            Add a plan and you'll see what you owe each month here.
+          </div>
+        ) : (
+          <div className="flex gap-2 h-40" role="img" aria-label={projection.map((m) => `${m.longLabel}: ${rm(m.total)}`).join(", ")}>
+            {projection.map((m, i) => (
+              <div key={m.label} className="flex-1 h-full flex flex-col items-center gap-1">
+                {/* bar area has a real height, so % bar heights work */}
+                <div className="flex-1 w-full flex flex-col justify-end items-center gap-1">
+                  <span className="text-[10px] text-stone-600 whitespace-nowrap">{m.total > 0 ? rm(m.total) : ""}</span>
+                  <div
+                    className={`w-full rounded-t-md transition-all ${i === 0 ? "bg-accent-600" : "bg-accent-100"}`}
+                    style={{ height: `${Math.max((m.total / max) * 75, m.total > 0 ? 6 : 2)}%` }}
+                  />
+                </div>
+                <span className="text-[10px] text-stone-600">{m.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="space-y-2">
@@ -60,7 +72,7 @@ export default function PlansView({
           <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm flex justify-between items-center">
             <div>
               <p className="font-semibold">{p.app}</p>
-              <p className="text-sm text-stone-500">
+              <p className="text-sm text-stone-600">
                 {rm(p.monthly)}/mo · {p.monthsLeft} months left · due day {p.dueDay}
               </p>
             </div>
@@ -82,7 +94,7 @@ export default function PlansView({
         ))}
         <button
           onClick={() => setEditing("new")}
-          className="w-full py-4 rounded-2xl bg-accent-500 text-white font-semibold text-lg active:bg-accent-600"
+          className="w-full py-4 rounded-2xl bg-accent-600 text-white font-semibold text-lg active:bg-accent-700"
         >
           + Add plan
         </button>
@@ -96,7 +108,7 @@ export default function PlansView({
             setPlans(exists ? plans.map((x) => (x.id === p.id ? p : x)) : [...plans, p]);
             setEditing(null);
           }}
-          onClose={() => setEditing(null)}
+          onClose={closeForm}
         />
       )}
     </div>
@@ -112,32 +124,51 @@ function PlanForm({
   onSave: (p: Plan) => void;
   onClose: () => void;
 }) {
-  const [app, setApp] = useState(plan?.app ?? "ShopeePayLater");
+  const isPreset = (a: string) => APP_PRESETS.includes(a) && a !== "Other";
+  const initialApp = plan ? (isPreset(plan.app) ? plan.app : "Other") : "SPayLater";
+  const [app, setApp] = useState(initialApp);
+  const [customName, setCustomName] = useState(plan && !isPreset(plan.app) ? plan.app : "");
   const [monthly, setMonthly] = useState(String(plan?.monthly ?? ""));
   const [monthsLeft, setMonthsLeft] = useState(String(plan?.monthsLeft ?? 3));
   const [dueDay, setDueDay] = useState(String(plan?.dueDay ?? 25));
+  const sheetRef = useRef<HTMLDivElement>(null);
 
-  const valid =
-    app.trim().length > 0 &&
-    Number(monthly) > 0 &&
-    Number(monthsLeft) >= 1 &&
-    Number(dueDay) >= 1 &&
-    Number(dueDay) <= 28;
+  useEffect(() => {
+    sheetRef.current?.querySelector<HTMLElement>("input, button")?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const name = app === "Other" ? customName.trim() : app;
+  const errors = {
+    name: app === "Other" && !name ? "Type the app's name." : null,
+    monthly: monthly !== "" && !(Number(monthly) > 0) ? "Amount must be more than RM0." : null,
+    monthsLeft: !(Number(monthsLeft) >= 1) ? "At least 1 month." : null,
+    dueDay: !(Number(dueDay) >= 1 && Number(dueDay) <= 28) ? "Pick a day from 1 to 28." : null,
+  };
+  const valid = !!name && Number(monthly) > 0 && !errors.monthsLeft && !errors.dueDay;
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-end" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center" onClick={onClose}>
       <div
-        className="bg-white w-full rounded-t-3xl p-5 space-y-3"
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="plan-form-title"
+        className="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto"
+        style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-lg font-bold">{plan ? "Edit plan" : "Add plan"}</h2>
-        <div className="flex gap-2 flex-wrap">
+        <h2 id="plan-form-title" className="text-lg font-bold">{plan ? "Edit plan" : "Add plan"}</h2>
+        <div className="flex gap-2 flex-wrap" role="group" aria-label="Pay-later app">
           {APP_PRESETS.map((a) => (
             <button
               key={a}
               onClick={() => setApp(a)}
-              className={`px-3 py-1.5 rounded-full text-sm border ${
-                app === a ? "bg-accent-500 text-white border-accent-500" : "border-stone-300"
+              aria-pressed={app === a}
+              className={`px-3 py-2 rounded-full text-sm border ${
+                app === a ? "bg-accent-600 text-white border-accent-600" : "border-stone-300"
               }`}
             >
               {a}
@@ -145,56 +176,66 @@ function PlanForm({
           ))}
         </div>
         {app === "Other" && (
+          <FormField label="App name" error={errors.name}>
+            <input
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              placeholder="e.g. Boost PayFlex"
+              maxLength={30}
+              className="w-full border rounded-xl px-3 py-3 text-lg"
+            />
+          </FormField>
+        )}
+        <FormField label="Monthly amount (RM)" error={errors.monthly}>
           <input
-            value={app === "Other" ? "" : app}
-            onChange={(e) => setApp(e.target.value || "Other")}
-            placeholder="App name"
+            type="number" inputMode="decimal" min={0} value={monthly}
+            onChange={(e) => setMonthly(e.target.value)}
             className="w-full border rounded-xl px-3 py-3 text-lg"
           />
-        )}
-        <label className="block text-sm text-stone-500">
-          Monthly amount (RM)
+        </FormField>
+        <FormField label="Months left" error={errors.monthsLeft}>
           <input
-            type="number" inputMode="decimal" value={monthly}
-            onChange={(e) => setMonthly(e.target.value)}
-            className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
-          />
-        </label>
-        <label className="block text-sm text-stone-500">
-          Months left
-          <input
-            type="number" inputMode="numeric" value={monthsLeft}
+            type="number" inputMode="numeric" min={1} value={monthsLeft}
             onChange={(e) => setMonthsLeft(e.target.value)}
-            className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
+            className="w-full border rounded-xl px-3 py-3 text-lg"
           />
-        </label>
-        <label className="block text-sm text-stone-500">
-          Due day of month (1–28)
+        </FormField>
+        <FormField label="Due day of month (1–28)" error={errors.dueDay}>
           <input
-            type="number" inputMode="numeric" value={dueDay}
+            type="number" inputMode="numeric" min={1} max={28} value={dueDay}
             onChange={(e) => setDueDay(e.target.value)}
-            className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
+            className="w-full border rounded-xl px-3 py-3 text-lg"
           />
-        </label>
+        </FormField>
         <button
           disabled={!valid}
           onClick={() =>
             onSave({
               id: plan?.id ?? uid(),
-              app: app === "Other" ? app || "Other" : app,
+              app: name,
               monthly: Number(monthly),
               monthsLeft: Math.max(1, Math.floor(Number(monthsLeft))),
               dueDay: Math.min(28, Math.max(1, Math.floor(Number(dueDay)))),
             })
           }
-          className="w-full py-4 rounded-2xl bg-accent-500 text-white font-semibold text-lg disabled:opacity-40"
+          className="w-full py-4 rounded-2xl bg-accent-600 text-white font-semibold text-lg disabled:opacity-40"
         >
           Save plan
         </button>
-        <button onClick={onClose} className="w-full py-3 text-stone-500">
+        <button onClick={onClose} className="w-full py-3 text-stone-600 font-medium">
           Cancel
         </button>
       </div>
     </div>
+  );
+}
+
+function FormField({ label, error, children }: { label: string; error?: string | null; children: ReactNode }) {
+  return (
+    <label className="block text-sm text-stone-600">
+      {label}
+      <div className="mt-1">{children}</div>
+      {error && <span className="block mt-1 text-sm text-red-700">{error}</span>}
+    </label>
   );
 }

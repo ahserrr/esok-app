@@ -14,8 +14,8 @@ export function rm(n: number): string {
 }
 
 /** Monthly due for each of the next `months` months, from today. */
-export function monthlyProjection(plans: Plan[], months = 6): { label: string; total: number }[] {
-  const out: { label: string; total: number }[] = [];
+export function monthlyProjection(plans: Plan[], months = 6): { label: string; longLabel: string; total: number }[] {
+  const out: { label: string; longLabel: string; total: number }[] = [];
   const now = new Date();
   for (let i = 0; i < months; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
@@ -23,7 +23,11 @@ export function monthlyProjection(plans: Plan[], months = 6): { label: string; t
     for (const p of plans) {
       if (i < p.monthsLeft) total += p.monthly;
     }
-    out.push({ label: `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`, total });
+    out.push({
+      label: `${MONTHS[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`,
+      longLabel: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`,
+      total,
+    });
   }
   return out;
 }
@@ -60,7 +64,7 @@ export function checkBuy(input: CheckInput, plans: Plan[], settings: { takeHome:
     monthly,
     instalments: input.instalments,
     totalWithFee,
-    busiestMonth: projection[busiestIdx].label,
+    busiestMonth: projection[busiestIdx].longLabel,
     busiestDue,
     spare,
     busiestPercent,
