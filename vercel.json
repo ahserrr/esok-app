@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/future-you.ts": {
+      "maxDuration": 15
+    }
+  }
+}
