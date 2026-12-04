@@ -19,12 +19,12 @@ function write(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-export const defaultSettings: Settings = { takeHome: 0, fixedCosts: 0, language: "en" };
+export const defaultSettings: Settings = { takeHome: 0, fixedCosts: 0, language: "en", roast: true };
 
 export const loadPlans = () => read<Plan[]>(KEYS.plans, []);
 export const savePlans = (p: Plan[]) => write(KEYS.plans, p);
 
-export const loadSettings = () => read<Settings>(KEYS.settings, defaultSettings);
+export const loadSettings = (): Settings => ({ ...defaultSettings, ...read<Partial<Settings>>(KEYS.settings, {}) });
 export const saveSettings = (s: Settings) => write(KEYS.settings, s);
 
 export const loadLog = () => read<LogEntry[]>(KEYS.log, []);

@@ -85,7 +85,7 @@ export default function App() {
       {/* Views stay mounted so switching tabs never wipes a check or a chat. */}
       <main className="px-4">
         <div hidden={tab !== "plans"}>
-          <PlansView plans={plans} setPlans={setPlans} />
+          <PlansView plans={plans} setPlans={setPlans} settings={settings} />
         </div>
         <div hidden={tab !== "ask"}>
           <AskView

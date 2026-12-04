@@ -19,6 +19,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const busiestPercent = num(b.busiestPercent);
   const verdict = ["fine", "tight", "risky"].includes(b.verdict) ? b.verdict : "tight";
   const busiestMonth = typeof b.busiestMonth === "string" && b.busiestMonth.length <= 12 ? b.busiestMonth : "next month";
+  const roast = b.roast !== false;
 
   if (monthly <= 0 || instalments <= 0) {
     res.status(400).json({ error: "missing numbers" });
@@ -27,8 +28,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const pctText = busiestPercent >= 999 ? "more than 100" : String(busiestPercent);
 
+  const roastLevel = !roast ? null : busiestPercent > 100 ? "broke" : verdict === "risky" ? "over" : null;
   const prompt = buildPrompt({
-    monthly, instalments, busiestDue, spare, pctText, verdict, busiestMonth,
+    monthly, instalments, busiestDue, spare, pctText, verdict, busiestMonth, roastLevel, language,
   });
 
   const key = process.env.ILMU_API_KEY;
@@ -96,9 +98,29 @@ function buildSystem(language: Lang): string {
   ].join("\n");
 }
 
+const ROAST_STYLE: Record<Lang, string> = {
+  en: "Roast in plain English, like a cheeky Malaysian older sibling.",
+  manglish: "Roast in Manglish, like a cheeky Malaysian makcik or abang at the mamak (lah, leh, aiyo, walao are fine).",
+  bm: "Roast in casual Bahasa Melayu, like a cheeky Malaysian makcik or abang (amboi, weh are fine).",
+};
+
+function roastRule(level: "over" | "broke" | null, language: Lang): string[] {
+  if (!level) return [];
+  return [
+    "",
+    `ROAST MODE: they are ${level === "broke" ? "spending more than ALL their spare money" : "going over a safe budget"}.`,
+    `Open with ONE short, playful roast sentence (max 20 words) about their spending, ${level === "broke" ? "a bit spicier" : "gentle"}.`,
+    ROAST_STYLE[language],
+    "Good roast topics: wallet crying, eating Maggi or roti kosong until payday, shopping like a Datuk, the ATM shaking its head.",
+    "Tease the spending, never the person: nothing about looks, race, religion, gender, family, intelligence or money background. No swearing, no shaming.",
+    "After the roast, be warm and helpful as usual. The roast counts toward the word limit.",
+  ];
+}
+
 function buildPrompt(p: {
   monthly: number; instalments: number; busiestDue: number;
   spare: number; pctText: string; verdict: string; busiestMonth: string;
+  roastLevel: "over" | "broke" | null; language: Lang;
 }): string {
   const action = {
     fine: "go ahead (and pay on time)",
@@ -117,6 +139,7 @@ function buildPrompt(p: {
     `Write 45 to 65 words. Mention ${p.busiestMonth} by name and exactly two of the numbers above.`,
     `If you mention the percentage, say it is how much of their spare money gets used up (not how much is left).`,
     `End with one clear action: ${action}.`,
+    ...roastRule(p.roastLevel, p.language),
   ].join("\n");
 }
 

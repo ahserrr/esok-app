@@ -10,6 +10,7 @@ export type Settings = {
   takeHome: number; // RM monthly take-home pay
   fixedCosts: number; // RM monthly fixed costs
   language: "bm" | "en" | "manglish";
+  roast: boolean; // playful roast when going over budget
 };
 
 export type Verdict = "fine" | "tight" | "risky";

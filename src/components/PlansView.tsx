@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Plan } from "../types";
+import type { Plan, Settings } from "../types";
+import { pickRoast } from "../lib/roast";
 import { rm, monthlyProjection } from "../lib/calc";
 import { uid } from "../lib/storage";
 
@@ -9,13 +10,19 @@ const APP_PRESETS = ["SPayLater", "Grab PayLater", "Atome", "Other"];
 export default function PlansView({
   plans,
   setPlans,
+  settings,
 }: {
   plans: Plan[];
   setPlans: (p: Plan[]) => void;
+  settings: Settings;
 }) {
   const [editing, setEditing] = useState<Plan | "new" | null>(null);
+  const [roastSeed] = useState(() => Math.random());
   const projection = monthlyProjection(plans, 6);
   const totalNow = projection[0].total;
+  const spare = Math.max(0, settings.takeHome - settings.fixedCosts);
+  const overBudget = settings.takeHome > 0 && totalNow > 0 && totalNow > spare * 0.4;
+  const broke = settings.takeHome > 0 && totalNow > spare;
   const max = Math.max(...projection.map((p) => p.total), 1);
 
   const closeForm = useCallback(() => setEditing(null), []);
@@ -40,6 +47,22 @@ export default function PlansView({
           </p>
         )}
       </section>
+
+      {overBudget && (
+        <section className={`rounded-2xl p-4 flex gap-3 ${broke ? "bg-red-50 text-red-800" : "bg-orange-50 text-orange-900"}`} role="status">
+          <span className="text-2xl" aria-hidden="true">{settings.roast ? "🔥" : "⚠️"}</span>
+          <div>
+            <p className="text-sm font-semibold">
+              {broke
+                ? `This month's pay-later (${rm(totalNow)}) is more than your spare money (${rm(spare)}).`
+                : `Pay-later already eats ${Math.round((totalNow / Math.max(spare, 1)) * 100)}% of your spare money this month.`}
+            </p>
+            {settings.roast && (
+              <p className="text-sm mt-1 italic">“{pickRoast(settings.language, broke ? "broke" : "over", roastSeed)}”</p>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="bg-white rounded-2xl p-4 shadow-sm">
         <h2 className="font-semibold">What's coming</h2>
