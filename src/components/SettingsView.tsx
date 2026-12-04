@@ -13,7 +13,7 @@ export default function SettingsView({
 }) {
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="card p-4 space-y-3">
         <h2 className="font-semibold">Your money basics</h2>
         <p className="text-sm text-stone-600">
           Esok uses these two numbers to know how much you can afford each month.
@@ -47,7 +47,7 @@ export default function SettingsView({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl p-4 shadow-sm">
+      <div className="card p-4">
         <h2 className="font-semibold mb-2" id="lang-title">Future You speaks</h2>
         <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="lang-title">
           {(
@@ -71,7 +71,7 @@ export default function SettingsView({
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
+      <div className="card p-4 flex items-center gap-3">
         <div className="flex-1">
           <h2 className="font-semibold" id="roast-title">🔥 Roast me when I overspend</h2>
           <p className="text-sm text-stone-600" id="roast-desc">
@@ -90,7 +90,7 @@ export default function SettingsView({
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 shadow-sm">
+      <div className="card p-4">
         <h2 className="font-semibold mb-1">Privacy</h2>
         <p className="text-sm text-stone-600">
           Your plans and money numbers stay on your phone only. When you ask Future You, only the
@@ -99,7 +99,7 @@ export default function SettingsView({
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 shadow-sm">
+      <div className="card p-4">
         <h2 className="font-semibold mb-1">Start fresh</h2>
         <p className="text-sm text-stone-600 mb-3">
           Deletes every plan, check and stat from this phone. This can't be undone.

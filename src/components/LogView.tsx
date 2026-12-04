@@ -25,7 +25,7 @@ export default function LogView({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl p-4 shadow-sm">
+      <div className="card p-4">
         <h2 className="font-semibold mb-2">Your wins 🏆</h2>
         <div className="grid grid-cols-3 gap-2 text-center">
           <Stat value={String(checks)} label="times you checked" />
@@ -47,7 +47,7 @@ export default function LogView({
       </div>
 
       {log.map((e) => (
-        <div key={e.id} className="bg-white rounded-2xl p-4 shadow-sm">
+        <div key={e.id} className="card p-4">
           <div className="flex justify-between items-start gap-3">
             <div>
               <p className="font-semibold">{e.result.item}</p>
