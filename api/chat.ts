@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { callIlmu } from "./_ilmu.js";
 
 const AGE = 27;
 const MAX_HISTORY = 12; // keep last 12 turns
@@ -41,38 +42,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const key = process.env.ILMU_API_KEY;
   if (!key) {
-    res.status(200).json({ reply: templateReply(language, spare), source: "template" });
+    console.error("[chat] ILMU_API_KEY is not set for this environment");
+    res.status(200).json({ reply: templateReply(language, spare), source: "template", fallbackReason: "no key" });
     return;
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 11000);
-  try {
-    const r = await fetch("https://api.ilmu.ai/anthropic/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: "ilmu-glm-5.3-flash",
-        max_tokens: 250,
-        system: buildSystem({ language, verdict, monthly, instalments, busiestDue, spare, busiestPercent, busiestMonth, roast }),
-        messages: [...history, { role: "user", content: question }],
-      }),
-    });
-    if (!r.ok) throw new Error("ilmu status " + r.status);
-    const data = await r.json();
-    // content may start with a "thinking" block; take the first text block
-    const text: string | undefined = data?.content?.find((c: { type: string }) => c.type === "text")?.text;
-    if (!text) throw new Error("no text");
-    res.status(200).json({ reply: text.trim().slice(0, 600), source: "ai" });
-  } catch {
-    res.status(200).json({ reply: templateReply(language, spare), source: "template" });
-  } finally {
-    clearTimeout(timer);
+  const result = await callIlmu({
+    key,
+    tag: "chat",
+    system: buildSystem({ language, verdict, monthly, instalments, busiestDue, spare, busiestPercent, busiestMonth, roast }),
+    messages: [...history, { role: "user", content: question }],
+  });
+  if (result.ok) {
+    res.status(200).json({ reply: result.text.slice(0, 600), source: "ai", ms: result.ms });
+  } else {
+    res.status(200).json({ reply: templateReply(language, spare), source: "template", fallbackReason: result.reason });
   }
 }
 
