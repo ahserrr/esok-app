@@ -10,18 +10,24 @@ type CheckInput = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function rm(n: number): string {
-  return "RM" + n.toLocaleString("en-MY", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const r = Math.round(n * 100) / 100;
+  const d = Number.isInteger(r) ? 0 : 2;
+  return (r < 0 ? "−RM" : "RM") + Math.abs(r).toLocaleString("en-MY", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
 /** Monthly due for each of the next `months` months, from today. */
 export function monthlyProjection(plans: Plan[], months = 6): { label: string; longLabel: string; total: number }[] {
   const out: { label: string; longLabel: string; total: number }[] = [];
   const now = new Date();
+  const nowIdx = now.getFullYear() * 12 + now.getMonth();
   for (let i = 0; i < months; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
     let total = 0;
     for (const p of plans) {
-      if (i < p.monthsLeft) total += p.monthly;
+      // Payments run from the plan's anchor month for monthsLeft months.
+      const [ay, am] = (p.anchor ?? "").split("-").map(Number);
+      const k = nowIdx + i - (p.anchor ? ay * 12 + (am - 1) : nowIdx);
+      if (k >= 0 && k < p.monthsLeft) total += p.monthly;
     }
     out.push({
       label: `${MONTHS[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`,

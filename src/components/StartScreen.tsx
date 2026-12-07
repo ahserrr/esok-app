@@ -29,16 +29,22 @@ export default function StartScreen({
   settings,
   setSettings,
   plansCount,
+  locked,
   onAddPlans,
   onOpenPlanner,
+  onOpenOverview,
+  onOpenMoney,
   onChallenge,
   onJudge,
 }: {
   settings: Settings;
   setSettings: (s: Settings) => void;
   plansCount: number;
+  locked: boolean;
   onAddPlans: () => void;
   onOpenPlanner: () => void;
+  onOpenOverview: () => void;
+  onOpenMoney: () => void;
   onChallenge: () => void;
   onJudge: () => void;
 }) {
@@ -112,6 +118,12 @@ export default function StartScreen({
           </p>
 
           <Step n={1} title="Your money each month" done={ready}>
+            {locked ? (
+              <div className="text-sm rounded-lg bg-accent-50 px-3 py-2">
+                You've filled in My Money in detail: {rm(settings.takeHome)} income, {rm(settings.fixedCosts)} monthly costs.{" "}
+                <button onClick={onOpenOverview} className="font-semibold underline">Open Esok →</button>
+              </div>
+            ) : (<>
             <MoneyField
               label="Take-home money"
               hint="After tax: salary, PTPTN, allowance, part-time"
@@ -137,6 +149,7 @@ export default function StartScreen({
                   : <>👉 Spare money: <b>{rm(spare)}</b> a month. This is what Pay Later eats into.</>}
               </p>
             )}
+            </>)}
           </Step>
 
           <Step n={2} title="Pay Later you're already paying" done={plansCount > 0} disabled={!ready}>
@@ -157,7 +170,10 @@ export default function StartScreen({
               disabled={!ready}
               className="w-full py-3 rounded-2xl border border-ink font-semibold disabled:opacity-35"
             >
-              {plansCount > 0 ? "Ask Future You about a new buy" : "I don't have any yet, ask about a buy"}
+              {plansCount > 0 ? "Should I buy something? Check it" : "I don't have any yet, check a buy"}
+            </button>
+            <button onClick={onOpenMoney} disabled={!ready} className="w-full text-sm font-semibold underline disabled:opacity-35">
+              Add balances, bills and payday for a fuller picture →
             </button>
             {!ready && <p className="text-xs text-stone-600">Fill in your take-home money first.</p>}
           </Step>
@@ -165,7 +181,7 @@ export default function StartScreen({
           <div className="mt-5 flex items-center gap-3 rounded-xl bg-stone-50 p-3">
             <Avatar size={40} animated />
             <p className="text-sm text-stone-700">
-              Next, any time you're about to tap Pay Later, open <b>Ask</b>. Future You checks it against your money and plans.
+              Next, any time you're about to buy something, open <b>Buy?</b>. Esok checks it against your balances, bills, payday and plans, and the AI explains if it fits.
             </p>
           </div>
         </section>

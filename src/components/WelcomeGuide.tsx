@@ -71,7 +71,7 @@ export default function WelcomeGuide({ onClose }: { onClose: () => void }) {
           ))}
         </ol>
         <p className="text-xs text-stone-500 mb-4">
-          🔒 Your data stays on this phone. Only numbers and your questions go to the AI — never your name, items or list.
+          🔒 Your data stays on this phone. Only calculated totals and your questions go to the AI. Never your name, what you're buying, or the names of your accounts.
         </p>
         <button
           ref={buttonRef}

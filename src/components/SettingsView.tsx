@@ -6,46 +6,25 @@ export default function SettingsView({
   settings,
   setSettings,
   onReset,
+  goToMoney,
 }: {
   settings: Settings;
   setSettings: (s: Settings) => void;
   onReset: () => void;
+  goToMoney: () => void;
 }) {
   return (
     <div className="space-y-4">
-      <div className="card p-4 space-y-3">
-        <h2 className="font-semibold">Your money basics</h2>
-        <p className="text-sm text-stone-600">
-          Esok uses these two numbers to know how much you can afford each month.
-        </p>
-        <label className="block text-sm text-stone-600">
-          Money you get each month (RM) — after tax, what actually lands in your account
-          <input
-            type="number" inputMode="decimal" value={settings.takeHome || ""}
-            min={0}
-            onChange={(e) => setSettings({ ...settings, takeHome: Math.max(0, Number(e.target.value) || 0) })}
-            className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
-          />
-        </label>
-        <label className="block text-sm text-stone-600">
-          Money that's already spent each month (RM) — rent, bills, transport, food you can't skip
-          <input
-            type="number" inputMode="decimal" value={settings.fixedCosts || ""}
-            min={0}
-            onChange={(e) => setSettings({ ...settings, fixedCosts: Math.max(0, Number(e.target.value) || 0) })}
-            className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
-          />
-        </label>
-        <p className="text-sm bg-stone-50 rounded-xl p-3">
-          👉 Spare money: <span className="font-semibold text-accent-700">{rm(Math.max(0, settings.takeHome - settings.fixedCosts))}</span> a month — this is what pay-later instalments eat into.
-        </p>
-        {settings.takeHome > 0 && settings.fixedCosts > settings.takeHome && (
-          <p className="text-sm bg-red-50 text-red-700 rounded-xl p-3">
-            ⚠️ Your must-pay costs are {rm(settings.fixedCosts - settings.takeHome)} more than what you get each month, so
-            any new pay-later will be risky. Double-check these numbers.
-          </p>
-        )}
-      </div>
+      <button onClick={goToMoney} className="w-full card p-4 flex items-center gap-3 text-left">
+        <span className="text-xl" aria-hidden="true">💰</span>
+        <span className="flex-1 text-sm">
+          <span className="block font-semibold">Your money basics</span>
+          <span className="block text-stone-600">
+            {rm(settings.takeHome)} income · {rm(settings.fixedCosts)} monthly costs · {rm(Math.max(0, settings.takeHome - settings.fixedCosts))} spare. Edit these in My Money.
+          </span>
+        </span>
+        <span className="text-sm font-semibold underline">Open</span>
+      </button>
 
       <div className="card p-4">
         <h2 className="font-semibold mb-2" id="lang-title">Future You speaks</h2>
@@ -93,16 +72,16 @@ export default function SettingsView({
       <div className="card p-4">
         <h2 className="font-semibold mb-1">Privacy</h2>
         <p className="text-sm text-stone-600">
-          Your plans and money numbers stay on your phone only. When you ask Future You, only the
-          numbers (amounts, months, percentages) and the questions you type are sent to the AI — never
-          your name, what you're buying, or your list of plans.
+          Your plans and money numbers stay on your phone only. When Esok asks the AI, it sends only
+          totals it has calculated (amounts, dates, months, percentages, provider names like SPayLater) and the
+          questions you type. Never your name, what you're buying, or the names of your accounts and bills.
         </p>
       </div>
 
       <div className="card p-4">
         <h2 className="font-semibold mb-1">Start fresh</h2>
         <p className="text-sm text-stone-600 mb-3">
-          Deletes every plan, check and stat from this phone. This can't be undone.
+          Deletes every plan, money entry, check and stat from this phone. This can't be undone.
         </p>
         <button
           onClick={() => {
