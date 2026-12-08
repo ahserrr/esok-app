@@ -363,7 +363,7 @@ export default function AskView({
         <div className="flex items-center gap-3 mb-3">
           <Avatar size={36} animated mood={mood} />
           <p className="text-sm text-stone-600">
-            {result ? "Got questions about this? Ask me lah." : "Or just ask me anything about money — I've been where you are."}
+            {result ? "Got questions about this? Ask me anything." : "Or just ask me anything about money — I've been where you are."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
