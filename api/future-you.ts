@@ -28,7 +28,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const pctText = busiestPercent >= 999 ? "more than 100" : String(busiestPercent);
 
   const prompt = buildPrompt({
-    language, monthly, instalments, busiestDue, spare, pctText, verdict, busiestMonth,
+    monthly, instalments, busiestDue, spare, pctText, verdict, busiestMonth,
   });
 
   const key = process.env.ILMU_API_KEY;
@@ -51,6 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       body: JSON.stringify({
         model: "ilmu-glm-5.3-flash",
         max_tokens: 300,
+        system: buildSystem(language),
         messages: [{ role: "user", content: prompt }],
       }),
     });
@@ -75,33 +76,47 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+const LANG_RULE: Record<Lang, string> = {
+  bm: "LANGUAGE: Write the whole message in casual Bahasa Melayu. Use 'aku' and 'kau'. Do not switch to English sentences.",
+  en: "LANGUAGE: Write the whole message in plain, casual English only. Do not use any Malay words or Manglish particles (no 'aku', 'korang', 'lah', 'leh', 'simpan', 'tapi', 'dulu').",
+  manglish: "LANGUAGE: Write in casual Manglish: mostly English with Malaysian particles like 'lah', 'leh', 'hor', and the odd Malay word. Use 'I' and 'you'.",
+};
+
+const VERDICT_LABEL: Record<string, string> = { fine: "Looks fine", tight: "A bit tight", risky: "Risky" };
+
+function buildSystem(language: Lang): string {
+  return [
+    `You are the user's future self, ${AGE} years old, talking to your 20-year-old self who lives in Malaysia.`,
+    LANG_RULE[language],
+    "Tone: first person, warm, a little funny, never shaming, no emojis. Simple everyday words a student understands.",
+    "Never say 'busiest month' or 'disposable income' - say 'the month you'll owe the most' and 'spare money'.",
+    "Only use the numbers you are given. Never invent numbers and never do new maths with them.",
+    "Reply with the message only - no preamble, no quotes, no labels, no notes about these instructions.",
+    LANG_RULE[language],
+  ].join("\n");
+}
+
 function buildPrompt(p: {
-  language: Lang; monthly: number; instalments: number; busiestDue: number;
+  monthly: number; instalments: number; busiestDue: number;
   spare: number; pctText: string; verdict: string; busiestMonth: string;
 }): string {
-  const langNote = {
-    bm: "Write in Bahasa Melayu (casual).",
-    en: "Write in English (casual).",
-    manglish: "Write in Manglish (Malaysian English with lah/leh, casual).",
-  }[p.language];
-
-  const verdictNote = {
-    fine: "The verdict is fine - suggest going ahead.",
-    tight: "The verdict is tight - suggest choosing a shorter instalment plan.",
-    risky: "The verdict is risky - suggest saving first for a few weeks instead.",
+  const action = {
+    fine: "go ahead (and pay on time)",
+    tight: "choose a shorter instalment plan",
+    risky: "save first for a few weeks instead",
   }[p.verdict];
 
   return [
-    `You are the user's future self, ${AGE} years old, speaking to their 20-year-old self in Malaysia.`,
-    langNote,
-    verdictNote,
-    "Rules: first person ('I'/'aku'), warm, a little funny, never shaming, no emojis.",
-    "Use simple everyday words a student would understand. Never say 'busiest month' or 'disposable income' - say 'the month you'll owe the most' and 'spare money'.",
-    "Must be 45 to 65 words. Must mention the month they'll owe the most by name and exactly two real numbers from the list below.",
-    "End with one clear action: go ahead, choose a shorter plan, or save first for a few weeks.",
-    "Numbers: monthly instalment RM" + p.monthly.toFixed(2) + " for " + p.instalments + " months; in month " + p.busiestMonth +
-      " they will owe RM" + p.busiestDue.toFixed(2) + "; spare money RM" + p.spare.toFixed(2) + " per month, which is " + p.pctText + "% used.",
-    "Reply with the message only - no preamble, no quotes.",
+    "Facts (all correct, use them as written):",
+    `- Monthly instalment: RM${p.monthly.toFixed(0)} for ${p.instalments} months.`,
+    `- The month they'll owe the most is ${p.busiestMonth}: RM${p.busiestDue.toFixed(0)} due in total across all their pay-later plans.`,
+    `- Their spare money is RM${p.spare.toFixed(0)} a month.`,
+    `- That month's payments use up ${p.pctText}% of their spare money.`,
+    `- The app's verdict badge says "${VERDICT_LABEL[p.verdict]}". Your message must agree with that verdict.`,
+    "",
+    `Write 45 to 65 words. Mention ${p.busiestMonth} by name and exactly two of the numbers above.`,
+    `If you mention the percentage, say it is how much of their spare money gets used up (not how much is left).`,
+    `End with one clear action: ${action}.`,
   ].join("\n");
 }
 

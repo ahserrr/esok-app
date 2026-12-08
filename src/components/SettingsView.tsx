@@ -15,33 +15,41 @@ export default function SettingsView({
     <div className="space-y-4">
       <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
         <h2 className="font-semibold">Your money basics</h2>
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-stone-600">
           Esok uses these two numbers to know how much you can afford each month.
         </p>
-        <label className="block text-sm text-stone-500">
+        <label className="block text-sm text-stone-600">
           Money you get each month (RM) — after tax, what actually lands in your account
           <input
             type="number" inputMode="decimal" value={settings.takeHome || ""}
-            onChange={(e) => setSettings({ ...settings, takeHome: Number(e.target.value) })}
+            min={0}
+            onChange={(e) => setSettings({ ...settings, takeHome: Math.max(0, Number(e.target.value) || 0) })}
             className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
           />
         </label>
-        <label className="block text-sm text-stone-500">
+        <label className="block text-sm text-stone-600">
           Money that's already spent each month (RM) — rent, bills, transport, food you can't skip
           <input
             type="number" inputMode="decimal" value={settings.fixedCosts || ""}
-            onChange={(e) => setSettings({ ...settings, fixedCosts: Number(e.target.value) })}
+            min={0}
+            onChange={(e) => setSettings({ ...settings, fixedCosts: Math.max(0, Number(e.target.value) || 0) })}
             className="w-full border rounded-xl px-3 py-3 text-lg mt-1"
           />
         </label>
         <p className="text-sm bg-stone-50 rounded-xl p-3">
           👉 Spare money: <span className="font-semibold text-accent-700">{rm(Math.max(0, settings.takeHome - settings.fixedCosts))}</span> a month — this is what pay-later instalments eat into.
         </p>
+        {settings.takeHome > 0 && settings.fixedCosts > settings.takeHome && (
+          <p className="text-sm bg-red-50 text-red-700 rounded-xl p-3">
+            ⚠️ Your must-pay costs are {rm(settings.fixedCosts - settings.takeHome)} more than what you get each month, so
+            any new pay-later will be risky. Double-check these numbers.
+          </p>
+        )}
       </div>
 
       <div className="bg-white rounded-2xl p-4 shadow-sm">
-        <h2 className="font-semibold mb-2">Future You speaks</h2>
-        <div className="grid grid-cols-3 gap-2">
+        <h2 className="font-semibold mb-2" id="lang-title">Future You speaks</h2>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="lang-title">
           {(
             [
               ["bm", "Bahasa Melayu"],
@@ -52,8 +60,9 @@ export default function SettingsView({
             <button
               key={v}
               onClick={() => setSettings({ ...settings, language: v })}
+              aria-pressed={settings.language === v}
               className={`py-3 rounded-xl text-sm font-semibold border ${
-                settings.language === v ? "bg-accent-500 text-white border-accent-500" : "border-stone-300"
+                settings.language === v ? "bg-accent-600 text-white border-accent-600" : "border-stone-300"
               }`}
             >
               {label}
@@ -64,16 +73,16 @@ export default function SettingsView({
 
       <div className="bg-white rounded-2xl p-4 shadow-sm">
         <h2 className="font-semibold mb-1">Privacy</h2>
-        <p className="text-sm text-stone-500">
-          Your plans and money numbers stay on your phone only. When you ask Future You, just the
-          numbers (amounts, months, percentages) are sent to the AI — never your name, item list, or
-          anything else.
+        <p className="text-sm text-stone-600">
+          Your plans and money numbers stay on your phone only. When you ask Future You, only the
+          numbers (amounts, months, percentages) and the questions you type are sent to the AI — never
+          your name, what you're buying, or your list of plans.
         </p>
       </div>
 
       <div className="bg-white rounded-2xl p-4 shadow-sm">
         <h2 className="font-semibold mb-1">Start fresh</h2>
-        <p className="text-sm text-stone-500 mb-3">
+        <p className="text-sm text-stone-600 mb-3">
           Deletes every plan, check and stat from this phone. This can't be undone.
         </p>
         <button
