@@ -4,6 +4,7 @@ import type { CheckResult, Decision, Plan, Settings } from "../types";
 import { checkBuy, rm } from "../lib/calc";
 import { fallbackMessage } from "../lib/fallback";
 import { useSpeech } from "../lib/useSpeech";
+import { pickRoast, roastLevel } from "../lib/roast";
 import Avatar from "./Avatar";
 
 const INSTALMENTS = [3, 6, 12] as const;
@@ -119,15 +120,19 @@ export default function AskView({
           busiestPercent: r.busiestPercent,
           verdict: r.verdict,
           language: settings.language,
+          roast: settings.roast,
         }),
       });
       if (!res.ok) throw new Error("bad status");
       const data = await res.json();
       if (!data.message || typeof data.message !== "string") throw new Error("bad body");
-      msg = data.message;
       source = data.source === "ai" ? "ai" : "template";
+      const level = settings.roast ? roastLevel(r.busiestPercent, r.verdict) : null;
+      // The AI writes its own roast; offline templates get one of ours.
+      msg = source === "template" && level ? pickRoast(settings.language, level) + " " + data.message : data.message;
     } catch {
-      msg = fallbackMessage(r, settings.language, AGE);
+      const level = settings.roast ? roastLevel(r.busiestPercent, r.verdict) : null;
+      msg = (level ? pickRoast(settings.language, level) + " " : "") + fallbackMessage(r, settings.language, AGE);
       source = "template";
     } finally {
       clearTimeout(timer);
@@ -179,6 +184,7 @@ export default function AskView({
           spare: result?.spare ?? Math.max(0, settings.takeHome - settings.fixedCosts),
           busiestPercent: result?.busiestPercent,
           verdict: result?.verdict,
+          roast: settings.roast,
         }),
       });
       const data = await res.json();
@@ -200,6 +206,7 @@ export default function AskView({
     : "";
   const starters = result ? STARTERS_AFTER_CHECK : STARTERS_GENERAL;
   const mood = thinking || busy ? "thinking" : speaking ? "talking" : "idle";
+  const roasting = !!result && settings.roast && roastLevel(result.busiestPercent, result.verdict) !== null;
 
   return (
     <div className="space-y-4 pb-20">
@@ -293,6 +300,11 @@ export default function AskView({
                 <ThinkingDots />
               ) : (
                 <>
+                  {roasting && (
+                    <span className="inline-block mb-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold">
+                      🔥 Roast mode
+                    </span>
+                  )}
                   <p className="leading-relaxed">{verdictMsg}</p>
                   {verdictSource === "template" && (
                     <p className="mt-1 text-xs text-stone-500">(offline mode — template message)</p>
